@@ -3,6 +3,7 @@ const money=n=>'$'+(n/100).toLocaleString('en-US',{minimumFractionDigits:0,maxim
 const clean=s=>String(s??'').replace(/[^\x20-\x7E\u00C0-\u00FF]/g,'-')
 const fmt=d=>{if(!d)return'';const [y,m,day]=String(d).slice(0,10).split('-');return m+'/'+day+'/'+y}
 const cents=n=>Math.round(Number(n||0)*100)
+const diaSemana=d=>{const [y,m,day]=String(d).slice(0,10).split('-').map(Number);return ['DOMINGO','LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO'][new Date(Date.UTC(y,m-1,day)).getUTCDay()]}
 const fechaConDia=d=>{if(!d)return '';const [y,m,day]=String(d).slice(0,10).split('-').map(Number);const fecha=new Date(Date.UTC(y,m-1,day));const nombre=['DOMINGO','LUNES','MARTES','MIERCOLES','JUEVES','VIERNES','SABADO'][fecha.getUTCDay()];return nombre+' '+fmt(d)}
 export async function POST(req){try{
  const d=await req.json(),groups=d.groups||[],from=String(d.from||'').slice(0,10)
@@ -14,13 +15,14 @@ export async function POST(req){try{
  const text=(s,x,z,size=11,font=normal,color=black)=>page.drawText(clean(s),{x,y:z,size,font,color})
  const right=(s,x,z,size=11,font=normal,color=black)=>{const t=clean(s);text(t,x-font.widthOfTextAtSize(t,size),z,size,font,color)}
  function header(){page.drawRectangle({x:0,y:H-80,width:W,height:80,color:rgb(.96,.47,.10)});text('SUNLAND TRUSS',M,H-35,20,bold);text('ESTADO DE CUENTA CONSOLIDADO',M,H-59,13,bold);right(fechaConDia(d.generated),W-M,H-35,10,bold)}
- function row(label,value,style='normal'){
+ function row(label,value,style='normal',weekday=''){
   if(y<80){page=pdf.addPage([W,H]);header();y=H-105}
   const h=style==='total'?42:34,fill=style==='total'?paleRed:style==='subtotal'?light:rgb(1,1,1)
   page.drawRectangle({x:M,y:y-h+14,width:W-2*M,height:h,borderColor:gray,borderWidth:1,color:fill})
   page.drawLine({start:{x:W-184,y:y-h+14},end:{x:W-184,y:y+14},thickness:1,color:gray})
   const font=style==='normal'?normal:bold,size=style==='total'?15:12,color=style==='total'?red:black
   text(label,M+10,y-(style==='total'?8:5),size,font,color)
+  if(weekday){const x=M+10+font.widthOfTextAtSize(clean(label),size)+8;text(weekday,x,y-5,12,bold,red)}
   right(value,W-M-10,y-(style==='total'?8:5),size,font,color)
   y-=h
  }
@@ -55,7 +57,7 @@ export async function POST(req){try{
  row('ABONOS GENERALES DESDE '+fmt(from),'','subtotal')
  if(!paymentDetails.length)row('SIN ABONOS GENERALES EN EL PERIODO',money(0))
  for(const p of paymentDetails){
-  row('ABONO GENERAL '+fmt(p.day),'-'+money(p.amount))
+  row('ABONO GENERAL '+fmt(p.day),'-'+money(p.amount),'normal',diaSemana(p.day))
   if(p.note){
    const words=clean(p.note).split(' '),lines=[];let line=''
    for(const word of words){const next=line?line+' '+word:word;if(bold.widthOfTextAtSize(next,12)>W-2*M-24&&line){lines.push(line);line=word}else line=next}
