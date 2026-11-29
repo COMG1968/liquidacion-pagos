@@ -2,7 +2,7 @@
 import {useEffect,useMemo,useState} from 'react'
 import {createClient} from '@supabase/supabase-js'
 const sb=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)
-const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(n||0))
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:0}).format(Number(n||0))
 const dlabel=d=>d?new Date(d+'T12:00:00').toLocaleDateString('es-US'):''
 const sum=(a,k)=>a.reduce((s,x)=>s+Number(x[k]||0),0)
 export default function AdvancedReports(){
