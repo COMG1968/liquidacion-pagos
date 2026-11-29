@@ -4,6 +4,7 @@ import AdvancedReports from './AdvancedReports'
 import PaymentManager from './PaymentManager'
 import InlineLiquidationPayment from './InlineLiquidationPayment'
 import WorkerCurrentAccount from './WorkerCurrentAccount'
+import ConsolidatedAccounts from './ConsolidatedAccounts'
 export const metadata={title:'Liquidación de Pagos',description:'Control de pagos por horas'}
 
 const printEnhancer=`
@@ -21,5 +22,5 @@ const printEnhancer=`
 })();
 `;
 export default function RootLayout({children}){
- return <html lang="es"><body>{children}<InlineLiquidationPayment/><WorkerCurrentAccount/><PaymentManager/><AdvancedReports/><PdfHalfLetterButton/><script dangerouslySetInnerHTML={{__html:printEnhancer}}/></body></html>
+ return <html lang="es"><body>{children}<InlineLiquidationPayment/><WorkerCurrentAccount/><ConsolidatedAccounts/><PaymentManager/><AdvancedReports/><PdfHalfLetterButton/><script dangerouslySetInnerHTML={{__html:printEnhancer}}/></body></html>
 }
