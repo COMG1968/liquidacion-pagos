@@ -4,7 +4,7 @@ import {createPortal} from 'react-dom'
 import {createClient} from '@supabase/supabase-js'
 const sb=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)
 const cents=n=>Math.round((Number(n)||0)*100)
-const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(n||0))
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:0}).format(Number(n||0))
 const today=()=>new Date().toLocaleDateString('en-CA')
 const fresh=()=>({valor:'',metodo:'',fecha:today(),nota:''})
 function grandEl(){const r=document.querySelector('.receipt-print');return [...(r?.querySelectorAll('.total')||[])].find(x=>/GRAN TOTAL/i.test(x.textContent||''))}
