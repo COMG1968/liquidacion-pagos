@@ -20,13 +20,13 @@ export async function POST(req){try{
  p.drawRectangle({x:x0,y:y-20,width:x4-x0,height:20,color:pale,borderWidth:.5,borderColor:line});p.drawText('Ajustes adicionales',{x:x0+8,y:y-15,size:12,font:bold,color:ink});y-=20
  for(const raw of (d.adjustments||[]).filter(Boolean).slice(0,3)){const a=parseAdjustment(raw),c=a.negative?red:ink;p.drawRectangle({x:x0,y:y-18,width:x4-x0,height:18,color:white,borderWidth:.35,borderColor:line});p.drawText(fit(a.label,reg,9,430),{x:x0+8,y:y-13,size:9,font:reg,color:ink});p.drawText(a.sign,{x:x4-105,y:y-14,size:15,font:bold,color:a.negative?red:green});right(p,a.value,x4-8,y-13,10.5,bold,c);y-=18}
  p.drawRectangle({x:x0,y:y-25,width:x4-x0,height:25,color:pale,borderWidth:.5,borderColor:line});right(p,d.grandTotal||'GRAN TOTAL:',x4-10,y-18,16,bold);y-=36
- const footerText=clean(d.footer||'Estado: Pendiente').replace(/\\s*(Pagado desde:|Observaciones:|Firma quien paga:|Firma quien recibe:)/gi,'\\n$1').trim()
- const footerSections=footerText.split('\\n').map(t=>t.trim()).filter(Boolean).filter(t=>!/^Firma quien (paga|recibe):/i.test(t))
+ const footerText=clean(d.footer||'Estado: Pendiente').replace(/\s*(Pagado desde:|Observaciones:|Firma quien paga:|Firma quien recibe:)/gi,'\n$1').trim()
+ const footerSections=footerText.split('\n').map(t=>t.trim()).filter(Boolean).filter(t=>!/^Firma quien (paga|recibe):/i.test(t))
  const footerFontSize=9.5,footerLineHeight=13,footerWidth=x4-x0-12
  const footerRows=[]
  for(const section of footerSections){
   let current=''
-  for(const word of section.split(/\\s+/)){
+  for(const word of section.split(/\s+/)){
    const candidate=current?current+' '+word:word
    if(current&&bold.widthOfTextAtSize(candidate,footerFontSize)>footerWidth){footerRows.push(current);current=word}else current=candidate
   }
