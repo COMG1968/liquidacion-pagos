@@ -57,9 +57,9 @@ export async function POST(req){try{
   row('ABONO GENERAL '+fmt(p.day),'-'+money(p.amount))
   if(p.note){
    const words=clean(p.note).split(' '),lines=[];let line=''
-   for(const word of words){const next=line?line+' '+word:word;if(normal.widthOfTextAtSize(next,8)>W-2*M-24&&line){lines.push(line);line=word}else line=next}
+   for(const word of words){const next=line?line+' '+word:word;if(normal.widthOfTextAtSize(next,10)>W-2*M-24&&line){lines.push(line);line=word}else line=next}
    if(line)lines.push(line)
-   for(const noteLine of lines){if(y<65){page=pdf.addPage([W,H]);header();y=H-105}text(noteLine,M+12,y-1,8,normal,rgb(.35,.35,.35));y-=13}
+   for(const noteLine of lines){if(y<65){page=pdf.addPage([W,H]);header();y=H-105}text(noteLine,M+12,y-1,10,normal,rgb(.35,.35,.35));y-=16}
    y-=7
   }
  }
