@@ -1,7 +1,7 @@
 import {PDFDocument,StandardFonts,rgb} from 'pdf-lib'
 
 // El diseño de la liquidación sigue horizontal (8.5 x 5.5), pero la HOJA final es media carta vertical (5.5 x 8.5).
-const W=8.5*72,H=5.5*72,M=14
+const W=8.5*72,H=7.1*72,M=14
 const orange=rgb(.96,.45,.08),pale=rgb(1,.91,.76),ink=rgb(.04,.06,.08),gray=rgb(.92,.92,.92),line=rgb(.48,.48,.48),red=rgb(.85,.03,.03),green=rgb(.03,.55,.10),white=rgb(1,1,1)
 const clean=s=>String(s||'').replace(/[^\x20-\x7E\u00C0-\u00FF]/g,'-')
 const fit=(text,font,size,max)=>{let t=clean(text);while(t.length&&font.widthOfTextAtSize(t,size)>max)t=t.slice(0,-1);return t}
@@ -20,7 +20,21 @@ export async function POST(req){try{
  p.drawRectangle({x:x0,y:y-20,width:x4-x0,height:20,color:pale,borderWidth:.5,borderColor:line});p.drawText('Ajustes adicionales',{x:x0+8,y:y-15,size:12,font:bold,color:ink});y-=20
  for(const raw of (d.adjustments||[]).filter(Boolean).slice(0,3)){const a=parseAdjustment(raw),c=a.negative?red:ink;p.drawRectangle({x:x0,y:y-18,width:x4-x0,height:18,color:white,borderWidth:.35,borderColor:line});p.drawText(fit(a.label,reg,9,430),{x:x0+8,y:y-13,size:9,font:reg,color:ink});p.drawText(a.sign,{x:x4-105,y:y-14,size:15,font:bold,color:a.negative?red:green});right(p,a.value,x4-8,y-13,10.5,bold,c);y-=18}
  p.drawRectangle({x:x0,y:y-25,width:x4-x0,height:25,color:pale,borderWidth:.5,borderColor:line});right(p,d.grandTotal||'GRAN TOTAL:',x4-10,y-18,16,bold);y-=36
- const footerLines=clean(d.footer).split('\n').filter(Boolean),status=footerLines.find(s=>/^Estado:/i.test(s))||'Estado: Pendiente';p.drawText(status,{x:x0+6,y,size:9.5,font:bold,color:ink});p.drawText('Firma quien paga',{x:x0+70,y:y-29,size:8,font:reg,color:ink});p.drawLine({start:{x:x0+8,y:y-19},end:{x:x0+175,y:y-19},thickness:.7,color:ink});p.drawText('Firma quien recibe',{x:x0+360,y:y-29,size:8,font:reg,color:ink});p.drawLine({start:{x:x0+300,y:y-19},end:{x:x4-8,y:y-19},thickness:.7,color:ink})
+ const footerText=clean(d.footer||'Estado: Pendiente').replace(/\\s*(Pagado desde:|Observaciones:|Firma quien paga:|Firma quien recibe:)/gi,'\\n$1').trim()
+ const footerSections=footerText.split('\\n').map(t=>t.trim()).filter(Boolean).filter(t=>!/^Firma quien (paga|recibe):/i.test(t))
+ const footerFontSize=9.5,footerLineHeight=13,footerWidth=x4-x0-12
+ const footerRows=[]
+ for(const section of footerSections){
+  let current=''
+  for(const word of section.split(/\\s+/)){
+   const candidate=current?current+' '+word:word
+   if(current&&bold.widthOfTextAtSize(candidate,footerFontSize)>footerWidth){footerRows.push(current);current=word}else current=candidate
+  }
+  if(current)footerRows.push(current)
+ }
+ for(const item of footerRows){p.drawText(item,{x:x0+6,y,size:footerFontSize,font:bold,color:ink});y-=footerLineHeight}
+ y-=10
+ p.drawText('Firma quien paga',{x:x0+70,y:y-17,size:8,font:reg,color:ink});p.drawLine({start:{x:x0+8,y:y-7},end:{x:x0+175,y:y-7},thickness:.7,color:ink});p.drawText('Firma quien recibe',{x:x0+360,y:y-17,size:8,font:reg,color:ink});p.drawLine({start:{x:x0+300,y:y-7},end:{x:x4-8,y:y-7},thickness:.7,color:ink})
  const sourceBytes=await source.save(),out=await PDFDocument.create(),[embedded]=await out.embedPdf(sourceBytes,[0]);const pageW=5.5*72,pageH=8.5*72,margin=8,scale=(pageW-2*margin)/W,drawW=W*scale,drawH=H*scale,finalPage=out.addPage([pageW,pageH]);finalPage.drawPage(embedded,{x:(pageW-drawW)/2,y:pageH-margin-drawH,width:drawW,height:drawH})
  const bytes=await out.save();return new Response(bytes,{headers:{'content-type':'application/pdf','content-disposition':'inline; filename="liquidacion-media-carta-pagina-vertical.pdf"','cache-control':'no-store'}})
 }catch(e){return Response.json({error:e.message},{status:500})}}
