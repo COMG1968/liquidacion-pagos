@@ -26,7 +26,29 @@ export async function POST(req){try{
  for(const r of (d.rows||[]).slice(0,7)){p.drawRectangle({x:x0,y:y-18,width:x4-x0,height:18,borderWidth:.35,borderColor:line});p.drawText(fit(clean(r[0]),bold,11,240),{x:x0+8,y:y-13,size:11,font:bold,color:red});p.drawText(clean(r[1]),{x:x2+22,y:y-13,size:8,font:reg,color:ink});right(p,r[2],x4-8,y-13,8,reg);y-=18}
  p.drawRectangle({x:x0,y:y-22,width:x4-x0,height:22,color:gray,borderWidth:.6,borderColor:line});p.drawText(clean(d.totalHours||'Total horas:'),{x:x0+8,y:y-15,size:9.5,font:bold,color:ink});right(p,d.total||'TOTAL:',x4-8,y-16,12,bold);y-=29
  p.drawRectangle({x:x0,y:y-20,width:x4-x0,height:20,color:pale,borderWidth:.5,borderColor:line});p.drawText('Ajustes adicionales',{x:x0+8,y:y-15,size:12,font:bold,color:ink});y-=20
- for(const raw of (d.adjustments||[]).filter(Boolean).slice(0,3)){const a=parseAdjustment(raw),c=a.negative?red:ink;p.drawRectangle({x:x0,y:y-18,width:x4-x0,height:18,color:white,borderWidth:.35,borderColor:line});p.drawText(fit(a.label,reg,9,430),{x:x0+8,y:y-13,size:9,font:reg,color:ink});p.drawText(a.sign,{x:x4-105,y:y-14,size:15,font:bold,color:a.negative?red:green});right(p,a.value,x4-8,y-13,10.5,bold,c);y-=18}
+ for(const raw of (d.adjustments||[]).filter(Boolean).slice(0,3)){
+  const a=parseAdjustment(raw),c=a.negative?red:ink,adjustSize=9,maxLabelWidth=x4-x0-135
+  const words=a.label.split(/\s+/),lines=[];let current=''
+  for(const word of words){
+   const candidate=current?current+' '+word:word
+   if(current&&reg.widthOfTextAtSize(candidate,adjustSize)>maxLabelWidth){lines.push(current);current=word}else current=candidate
+  }
+  if(current)lines.push(current)
+  const wrapped=[]
+  for(const lineText of lines){
+   if(reg.widthOfTextAtSize(lineText,adjustSize)<=maxLabelWidth){wrapped.push(lineText);continue}
+   let chunk=''
+   for(const char of lineText){if(chunk&&reg.widthOfTextAtSize(chunk+char,adjustSize)>maxLabelWidth){wrapped.push(chunk);chunk=char}else chunk+=char}
+   if(chunk)wrapped.push(chunk)
+  }
+  const rowHeight=Math.max(18,wrapped.length*12+7)
+  p.drawRectangle({x:x0,y:y-rowHeight,width:x4-x0,height:rowHeight,color:white,borderWidth:.35,borderColor:line})
+  wrapped.forEach((lineText,i)=>p.drawText(lineText,{x:x0+8,y:y-13-i*12,size:adjustSize,font:reg,color:ink}))
+  const valueY=y-rowHeight/2-4
+  p.drawText(a.sign,{x:x4-105,y:valueY,size:15,font:bold,color:a.negative?red:green})
+  right(p,a.value,x4-8,valueY+1,10.5,bold,c)
+  y-=rowHeight
+ }
  p.drawRectangle({x:x0,y:y-25,width:x4-x0,height:25,color:pale,borderWidth:.5,borderColor:line});right(p,d.grandTotal||'GRAN TOTAL:',x4-10,y-18,16,bold);y-=36
  const footerText=clean(d.footer||'Estado: Pendiente').replace(/\s*(Pagado desde:|Observaciones:|Firma quien paga:|Firma quien recibe:)/gi,'\n$1').trim()
  const footerSections=footerText.split('\n').map(t=>t.trim()).filter(Boolean).filter(t=>!/^Firma quien (paga|recibe):/i.test(t))
