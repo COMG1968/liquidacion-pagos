@@ -48,7 +48,7 @@ export async function POST(req){try{
  const paymentDetails=[...paymentMap.values()].sort((a,b)=>a.day.localeCompare(b.day))
  const paidTotal=paymentDetails.reduce((sum,p)=>sum+p.amount,0)
  const currentTotal=selectedGroups.reduce((sum,g)=>sum+cents(g.pending),0)
- const details=selectedGroups.flatMap(g=>(g.rows||[]).filter(r=>cents(r.pendiente)>0)).map(r=>({worker:g.worker,id:r.liquidacion_id,amount:cents(r.valor_original)})))
+ const details=selectedGroups.flatMap(g=>(g.rows||[]).filter(r=>cents(r.pendiente)>0).map(r=>({worker:g.worker,id:r.liquidacion_id,amount:cents(r.valor_original)})))
  const original=details.reduce((sum,r)=>sum+r.amount,0),other=original-currentTotal-paidTotal
  for(const item of details)row('LIQUIDACION #'+item.id+' - '+clean(item.worker),money(item.amount))
  row('SUBTOTAL LIQUIDACIONES',money(original),'subtotal')
