@@ -48,12 +48,12 @@ export async function POST(req){try{
  const paymentDetails=[...paymentMap.values()].sort((a,b)=>a.day.localeCompare(b.day))
  const paidTotal=paymentDetails.reduce((sum,p)=>sum+p.amount,0)
  const currentTotal=selectedGroups.reduce((sum,g)=>sum+cents(g.pending),0)
- const subtotal=currentTotal+paidTotal
- for(const g of selectedGroups){
-  const paid=(d.generalPayments||[]).filter(p=>String(p.trabajador_id)===String(g.rows?.[0]?.trabajador_id??g.trabajador_id)&&String(p.fecha||'').slice(0,10)>=from&&String(p.concepto||'').startsWith('Abono consolidado')).reduce((sum,p)=>sum+cents(p.valor),0)
-  row(('SALDO DE '+clean(g.worker)).slice(0,44),money(cents(g.pending)+paid))
- }
- row('SUBTOTAL DE SALDOS',money(subtotal),'subtotal')
+ const details=selectedGroups.flatMap(g=>(g.rows||[]).filter(r=>Number(r.pendiente)>0||(r.payments||[]).some(p=>String(p.fecha||'').slice(0,10)>=from&&String(p.concepto||'').includes('CONSOLIDADO:'))).map(r=>({worker:g.worker,id:r.liquidacion_id,amount:cents(r.valor_original)})))
+ const original=details.reduce((sum,r)=>sum+r.amount,0),other=original-currentTotal-paidTotal
+ for(const item of details)row('LIQUIDACION #'+item.id+' - '+clean(item.worker),money(item.amount))
+ row('SUBTOTAL LIQUIDACIONES',money(original),'subtotal')
+ if(other!==0)row('OTROS ABONOS / AJUSTES APLICADOS',(other>0?'-':'+')+money(Math.abs(other)))
+
  row('ABONOS GENERALES DESDE '+fmt(from),'','subtotal')
  if(!paymentDetails.length)row('SIN ABONOS GENERALES EN EL PERIODO',money(0))
  for(const p of paymentDetails){
