@@ -2,7 +2,7 @@
 import {useEffect} from 'react'
 import {createClient} from '@supabase/supabase-js'
 const sb=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)
-const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(n||0))
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:0}).format(Number(n||0))
 const labelDate=d=>d?new Date(String(d).slice(0,10)+'T12:00:00').toLocaleDateString('es-US',{weekday:'long',month:'2-digit',day:'2-digit',year:'numeric'}).replace(/^./,c=>c.toUpperCase()):''
 
 export default function PdfHalfLetterButton(){
