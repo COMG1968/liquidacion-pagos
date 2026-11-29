@@ -10,8 +10,8 @@ export default function PdfMobileViewer({url}){
   async function render(){
    try{
     setLoading(true);setError('')
-    const pdfjs=await import('pdfjs-dist/legacy/build/pdf')
-    await import('pdfjs-dist/legacy/build/pdf.worker.entry')
+    const pdfjs=await import('pdfjs-dist/build/pdf')
+    pdfjs.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js'
     const response=await fetch(url)
     if(!response.ok)throw new Error('No se pudo leer el archivo')
     const data=new Uint8Array(await response.arrayBuffer())
