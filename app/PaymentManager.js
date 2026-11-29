@@ -2,7 +2,7 @@
 import {useEffect,useState} from 'react'
 import {createClient} from '@supabase/supabase-js'
 const sb=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)
-const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'}).format(Number(n||0))
+const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:0}).format(Number(n||0))
 const today=()=>new Date().toLocaleDateString('en-CA')
 export default function PaymentManager(){
  const [show,setShow]=useState(false),[rows,setRows]=useState([]),[methods,setMethods]=useState([]),[liq,setLiq]=useState(''),[date,setDate]=useState(today()),[value,setValue]=useState(''),[method,setMethod]=useState(''),[note,setNote]=useState(''),[payments,setPayments]=useState([])
