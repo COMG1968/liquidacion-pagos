@@ -1,5 +1,5 @@
 import {PDFDocument,StandardFonts,rgb} from 'pdf-lib'
-const money=n=>'$'+(n/100).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})
+const money=n=>'$'+(n/100).toLocaleString('en-US',{minimumFractionDigits:0,maximumFractionDigits:0})
 const clean=s=>String(s??'').replace(/[^\x20-\x7E\u00C0-\u00FF]/g,'-')
 const fmt=d=>{if(!d)return'';const [y,m,day]=String(d).slice(0,10).split('-');return m+'/'+day+'/'+y}
 const cents=n=>Math.round(Number(n||0)*100)
