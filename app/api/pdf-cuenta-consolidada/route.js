@@ -54,7 +54,7 @@ export async function POST(req){try{
  row('ABONOS GENERALES DESDE '+fmt(from),'','subtotal')
  if(!paymentDetails.length)row('SIN ABONOS GENERALES EN EL PERIODO',money(0))
  for(const p of paymentDetails){
-  row('ABONO '+fmt(p.day),'-'+money(p.amount))
+  row('ABONO GENERAL '+fmt(p.day),'-'+money(p.amount))
   if(p.note){
    const words=clean(p.note).split(' '),lines=[];let line=''
    for(const word of words){const next=line?line+' '+word:word;if(normal.widthOfTextAtSize(next,8)>W-2*M-24&&line){lines.push(line);line=word}else line=next}
@@ -63,7 +63,6 @@ export async function POST(req){try{
    y-=7
   }
  }
- row('TOTAL ABONOS GENERALES','-'+money(paidTotal),'subtotal')
  row('SALDO TOTAL PENDIENTE',money(currentTotal),'total')
  const bytes=await pdf.save()
  return new Response(bytes,{headers:{'content-type':'application/pdf','content-disposition':'inline; filename="estado-cuenta-consolidado.pdf"'}})
