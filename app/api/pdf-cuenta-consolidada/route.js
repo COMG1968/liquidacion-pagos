@@ -27,20 +27,25 @@ export async function POST(req){try{
  text('ABONOS DESDE: '+fmt(from),M,y,12,bold);y-=37
  row('TRABAJADOR / CONCEPTO','VALOR','subtotal')
  let subtotal=0,abonos=0,currentTotal=0
+ const paymentDetails=[]
  for(const g of groups){
   const current=cents(g.pending)
   let paid=0
-  for(const r of g.rows||[])for(const p of r.payments||[])if(String(p.fecha||'').slice(0,10)>=from)paid+=cents(p.valor)
+  for(const r of g.rows||[])for(const p of r.payments||[]){const day=String(p.fecha||'').slice(0,10);if(day>=from){const amount=cents(p.valor);paid+=amount;paymentDetails.push({day,worker:clean(g.worker),amount,concept:clean(p.concepto||'')})}}
   const before=current+paid
   subtotal+=before;abonos+=paid;currentTotal+=current
   row(('SALDO DE '+clean(g.worker)).slice(0,44),money(before))
  }
  row('SUBTOTAL DE SALDOS',money(subtotal),'subtotal')
- row('ABONOS DESDE '+fmt(from),'-'+money(abonos))
+ row('DETALLE DE ABONOS DESDE '+fmt(from),'','subtotal')
+ paymentDetails.sort((a,b)=>a.day.localeCompare(b.day)||a.worker.localeCompare(b.worker))
+ if(!paymentDetails.length)row('SIN ABONOS EN EL PERIODO',money(0))
+ for(const p of paymentDetails)row((fmt(p.day)+'  '+p.worker).slice(0,47),'-'+money(p.amount))
+ row('TOTAL ABONOS DEL PERIODO','-'+money(abonos),'subtotal')
  row('SALDO TOTAL PENDIENTE',money(currentTotal),'total')
- y-=25
- text('Los saldos de cada trabajador incluyen los abonos del periodo para mostrar',M,y,9);y-=15
- text('el subtotal antes de descontarlos. El saldo final es el pendiente actual.',M,y,9)
+ y-=22
+ if(y<60){page=pdf.addPage([W,H]);header();y=H-105}
+ text('Cada abono se descuenta una sola vez del subtotal.',M,y,9)
  const bytes=await pdf.save()
  return new Response(bytes,{headers:{'content-type':'application/pdf','content-disposition':'inline; filename="estado-cuenta-consolidado.pdf"'}})
  }catch(e){return Response.json({error:e.message},{status:500})}}
