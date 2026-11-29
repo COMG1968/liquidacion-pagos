@@ -33,8 +33,10 @@ export async function POST(req){try{
   if(day<from)continue
   const raw=String(p.concepto||'')
   if(!raw.startsWith('Abono consolidado'))continue
-  const reference=raw.match(/\\[CONSOLIDADO:([^\\]]+)\\]/)?.[1]
-  const note=raw.replace(/^Abono consolidado\\s*(?:·\\s*)?/,'').replace(/\\s*\\[CONSOLIDADO:[^\\]]+\\]/g,'').trim()
+  const tagStart=raw.indexOf('[CONSOLIDADO:')
+  const tagEnd=tagStart>=0?raw.indexOf(']',tagStart):-1
+  const reference=tagStart>=0&&tagEnd>tagStart?raw.slice(tagStart+13,tagEnd):null
+  const note=(tagStart>=0?raw.slice(0,tagStart):raw).replace('Abono consolidado','').replace('·','').trim()
   const key=reference?'ref:'+reference:'legacy:'+day+'|'+note
   const existing=paymentMap.get(key)||{day,note,amount:0}
   existing.amount+=cents(p.valor)
@@ -54,7 +56,7 @@ export async function POST(req){try{
  for(const p of paymentDetails){
   row('ABONO '+fmt(p.day),'-'+money(p.amount))
   if(p.note){
-   const words=clean(p.note).split(/\\s+/),lines=[];let line=''
+   const words=clean(p.note).split(' '),lines=[];let line=''
    for(const word of words){const next=line?line+' '+word:word;if(normal.widthOfTextAtSize(next,8)>W-2*M-24&&line){lines.push(line);line=word}else line=next}
    if(line)lines.push(line)
    for(const noteLine of lines){if(y<65){page=pdf.addPage([W,H]);header();y=H-105}text(noteLine,M+12,y-1,8,normal,rgb(.35,.35,.35));y-=13}
