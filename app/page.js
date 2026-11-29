@@ -1,6 +1,7 @@
 'use client'
 import {useEffect,useMemo,useRef,useState} from 'react'
 import {createClient} from '@supabase/supabase-js'
+import InstallAppButton from './InstallAppButton'
 const sb=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY)
 const APP_VERSION='v3.33'
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:0}).format(Number(n||0))
@@ -126,6 +127,7 @@ Usa la contraseña temporal entregada por el administrador. En tu primer ingreso
  return <main>
  <header className="hero"><div><div className="brand-name">SUNLANDTRUSS</div><h1>Liquidación de Pagos</h1><p>{isAdmin?'Panel administrador':`Portal del trabajador${workers[0]?.nombre?' · '+workers[0].nombre:''}`}</p><div style={{display:'inline-block',background:'#fff',color:'#111',fontSize:20,fontWeight:800,padding:'7px 16px',borderRadius:8,marginTop:10}}>VERSIÓN {APP_VERSION}</div></div><button className="logout no-print" onClick={logout}>Cerrar sesión</button></header>
  <div className="no-print" style={{display:'flex',alignItems:'center',gap:10,margin:'10px 0'}}><button type="button" onClick={goBack} style={{background:'#173d6b',color:'#fff',fontWeight:800,padding:'12px 20px',borderRadius:9}}>← Regresar</button><small>Vuelve a la pantalla anterior sin salir de Sunland Truss.</small></div>
+ <InstallAppButton/>
  {isAdmin?<nav className="nav no-print"><button className="nav-new" onClick={()=>{reset();setTab('new')}}>➕ Nueva liquidación</button><button onClick={()=>setTab('workers')}>👥 Trabajadores</button><button onClick={()=>{loadAccessUsers();setTab('access')}}>🔐 Accesos</button><button className={pendingReview>0?'nav-received-alert':''} onClick={()=>setTab('received')}>📥 Liquidaciones recibidas {pendingReview>0&&<span className="notify">{pendingReview}</span>}</button><button onClick={()=>setTab('history')}>📋 Historial</button><button onClick={()=>setTab('account')}>💳 Cuenta corriente</button><button onClick={()=>setTab('reports')}>📊 Informes</button><button onClick={()=>setTab('paymentAccounts')}>🏦 Cuentas de pago</button></nav>:<nav className="nav worker-nav no-print"><button onClick={()=>{reset();if(workers[0])chooseWorker(String(workers[0].id));setTab('new')}}>📝 Mi liquidación</button><button onClick={()=>setTab('history')}>📋 Mis liquidaciones</button></nav>}
 
  {tab==='account'&&<div id="cuenta-corriente-activa" className="no-print" style={{display:'none'}}></div>}
