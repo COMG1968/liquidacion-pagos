@@ -49,7 +49,7 @@ export async function POST(req){try{
   right(p,a.value,x4-8,valueY+1,10.5,bold,c)
   y-=rowHeight
  }
- p.drawRectangle({x:x0,y:y-25,width:x4-x0,height:25,color:pale,borderWidth:.5,borderColor:line});right(p,d.grandTotal||'GRAN TOTAL:',x4-10,y-18,16,bold);y-=36
+ p.drawRectangle({x:x0,y:y-34,width:x4-x0,height:34,color:pale,borderWidth:.7,borderColor:red});const totalText=clean(d.grandTotal||'GRAN TOTAL:');const totalSize=Math.min(23,((x4-x0)-18)/Math.max(bold.widthOfTextAtSize(totalText,1),1));const totalX=x4-10-bold.widthOfTextAtSize(totalText,totalSize),totalY=y-25;p.drawText(totalText,{x:totalX,y:totalY,size:totalSize,font:bold,color:red});p.drawLine({start:{x:totalX,y:totalY-3},end:{x:x4-10,y:totalY-3},thickness:1.8,color:red});y-=45
  const footerText=clean(d.footer||'Estado: Pendiente').replace(/\s*(Pagado desde:|Observaciones:|Firma quien paga:|Firma quien recibe:)/gi,'\n$1').trim()
  const footerSections=footerText.split('\n').map(t=>t.trim()).filter(Boolean).filter(t=>!/^Firma quien (paga|recibe):/i.test(t))
  const footerFontSize=9.5,footerLineHeight=13,footerWidth=x4-x0-12
