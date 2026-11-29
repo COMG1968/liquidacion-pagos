@@ -1,11 +1,13 @@
 import './globals.css'
+import PwaRegister from './PwaRegister'
 import PdfHalfLetterButton from './PdfHalfLetterButton'
 import AdvancedReports from './AdvancedReports'
 import PaymentManager from './PaymentManager'
 import InlineLiquidationPayment from './InlineLiquidationPayment'
 import WorkerCurrentAccount from './WorkerCurrentAccount'
 import ConsolidatedAccounts from './ConsolidatedAccounts'
-export const metadata={title:'Liquidación de Pagos',description:'Control de pagos por horas'}
+export const metadata={title:'Sunland Truss - Liquidación de Pagos',description:'Control de liquidaciones y pagos de Sunland Truss',manifest:'/manifest.webmanifest',appleWebApp:{capable:true,statusBarStyle:'default',title:'Sunland Truss'},icons:{icon:'/app-icon.svg',apple:'/sunland-logo.png'}}
+export const viewport={themeColor:'#f47713',width:'device-width',initialScale:1}
 
 const printEnhancer=`
 (function(){
@@ -22,5 +24,5 @@ const printEnhancer=`
 })();
 `;
 export default function RootLayout({children}){
- return <html lang="es"><body>{children}<InlineLiquidationPayment/><WorkerCurrentAccount/><ConsolidatedAccounts/><PaymentManager/><AdvancedReports/><PdfHalfLetterButton/><script dangerouslySetInnerHTML={{__html:printEnhancer}}/></body></html>
+ return <html lang="es"><body><PwaRegister/>{children}<InlineLiquidationPayment/><WorkerCurrentAccount/><ConsolidatedAccounts/><PaymentManager/><AdvancedReports/><PdfHalfLetterButton/><script dangerouslySetInnerHTML={{__html:printEnhancer}}/></body></html>
 }
