@@ -1,0 +1,20 @@
+{
+  "id": "/",
+  "name": "Sunland Truss - Liquidación de Pagos",
+  "short_name": "Sunland Truss",
+  "description": "Liquidaciones, abonos y cuentas corrientes de Sunland Truss",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#f47713",
+  "lang": "es",
+  "icons": [
+    {
+      "src": "/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
