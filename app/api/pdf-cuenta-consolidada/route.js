@@ -26,26 +26,43 @@ export async function POST(req){try{
  header()
  text('ABONOS DESDE: '+fmt(from),M,y,12,bold);y-=37
  row('TRABAJADOR / CONCEPTO','VALOR','subtotal')
- let subtotal=0,abonos=0,currentTotal=0
- const paymentDetails=[]
- for(const g of groups){
-  const current=cents(g.pending)
-  let paid=0
-  for(const r of g.rows||[])for(const p of r.payments||[]){const day=String(p.fecha||'').slice(0,10);if(day>=from){const amount=cents(p.valor);paid+=amount;paymentDetails.push({day,worker:clean(g.worker),amount,concept:clean(p.concepto||'')})}}
-  const before=current+paid
-  subtotal+=before;abonos+=paid;currentTotal+=current
-  row(('SALDO DE '+clean(g.worker)).slice(0,44),money(before))
+ const selectedGroups=groups
+ const paymentMap=new Map()
+ for(const p of d.generalPayments||[]){
+  const day=String(p.fecha||'').slice(0,10)
+  if(day<from)continue
+  const raw=String(p.concepto||'')
+  if(!raw.startsWith('Abono consolidado'))continue
+  const reference=raw.match(/\\[CONSOLIDADO:([^\\]]+)\\]/)?.[1]
+  const note=raw.replace(/^Abono consolidado\\s*(?:·\\s*)?/,'').replace(/\\s*\\[CONSOLIDADO:[^\\]]+\\]/g,'').trim()
+  const key=reference?'ref:'+reference:'legacy:'+day+'|'+note
+  const existing=paymentMap.get(key)||{day,note,amount:0}
+  existing.amount+=cents(p.valor)
+  paymentMap.set(key,existing)
+ }
+ const paymentDetails=[...paymentMap.values()].sort((a,b)=>a.day.localeCompare(b.day))
+ const paidTotal=paymentDetails.reduce((sum,p)=>sum+p.amount,0)
+ const currentTotal=selectedGroups.reduce((sum,g)=>sum+cents(g.pending),0)
+ const subtotal=currentTotal+paidTotal
+ for(const g of selectedGroups){
+  const paid=(d.generalPayments||[]).filter(p=>String(p.trabajador_id)===String(g.rows?.[0]?.trabajador_id??g.trabajador_id)&&String(p.fecha||'').slice(0,10)>=from&&String(p.concepto||'').startsWith('Abono consolidado')).reduce((sum,p)=>sum+cents(p.valor),0)
+  row(('SALDO DE '+clean(g.worker)).slice(0,44),money(cents(g.pending)+paid))
  }
  row('SUBTOTAL DE SALDOS',money(subtotal),'subtotal')
- row('DETALLE DE ABONOS DESDE '+fmt(from),'','subtotal')
- paymentDetails.sort((a,b)=>a.day.localeCompare(b.day)||a.worker.localeCompare(b.worker))
- if(!paymentDetails.length)row('SIN ABONOS EN EL PERIODO',money(0))
- for(const p of paymentDetails)row((fmt(p.day)+'  '+p.worker).slice(0,47),'-'+money(p.amount))
- row('TOTAL ABONOS DEL PERIODO','-'+money(abonos),'subtotal')
+ row('ABONOS GENERALES DESDE '+fmt(from),'','subtotal')
+ if(!paymentDetails.length)row('SIN ABONOS GENERALES EN EL PERIODO',money(0))
+ for(const p of paymentDetails){
+  row('ABONO '+fmt(p.day),'-'+money(p.amount))
+  if(p.note){
+   const words=clean(p.note).split(/\\s+/),lines=[];let line=''
+   for(const word of words){const next=line?line+' '+word:word;if(normal.widthOfTextAtSize(next,8)>W-2*M-24&&line){lines.push(line);line=word}else line=next}
+   if(line)lines.push(line)
+   for(const noteLine of lines){if(y<65){page=pdf.addPage([W,H]);header();y=H-105}text(noteLine,M+12,y-1,8,normal,rgb(.35,.35,.35));y-=13}
+   y-=7
+  }
+ }
+ row('TOTAL ABONOS GENERALES','-'+money(paidTotal),'subtotal')
  row('SALDO TOTAL PENDIENTE',money(currentTotal),'total')
- y-=22
- if(y<60){page=pdf.addPage([W,H]);header();y=H-105}
- text('Cada abono se descuenta una sola vez del subtotal.',M,y,9)
  const bytes=await pdf.save()
  return new Response(bytes,{headers:{'content-type':'application/pdf','content-disposition':'inline; filename="estado-cuenta-consolidado.pdf"'}})
  }catch(e){return Response.json({error:e.message},{status:500})}}
