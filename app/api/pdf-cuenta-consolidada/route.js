@@ -52,7 +52,7 @@ export async function POST(req){try{
  const original=details.reduce((sum,r)=>sum+r.amount,0),other=original-currentTotal-paidTotal
  for(const item of details)row('LIQUIDACION #'+item.id+' - '+clean(item.worker),money(item.amount))
  row('SUBTOTAL LIQUIDACIONES',money(original),'subtotal')
- if(other!==0)row('OTROS ABONOS / AJUSTES APLICADOS',(other>0?'-':'+')+money(Math.abs(other)))
+ if(other!==0)row('SALDO ANTERIOR ANTERIOR',(other>0?'-':'+')+money(Math.abs(other)))
 
  row('ABONOS GENERALES DESDE '+fmt(from),'','subtotal')
  if(!paymentDetails.length)row('SIN ABONOS GENERALES EN EL PERIODO',money(0))
