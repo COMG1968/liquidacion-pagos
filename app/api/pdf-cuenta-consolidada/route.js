@@ -48,15 +48,21 @@ export async function POST(req){try{
  const paymentDetails=[...paymentMap.values()].sort((a,b)=>a.day.localeCompare(b.day))
  const paidTotal=paymentDetails.reduce((sum,p)=>sum+p.amount,0)
  const currentTotal=selectedGroups.reduce((sum,g)=>sum+cents(g.pending),0)
- const details=selectedGroups.flatMap(g=>(g.rows||[]).filter(r=>cents(r.pendiente)>0).map(r=>({worker:g.worker,id:r.liquidacion_id,amount:cents(r.valor_original)})))
- const original=details.reduce((sum,r)=>sum+r.amount,0),other=original-currentTotal-paidTotal
+ const cutoff='2026-12-05'
+ const newer=from>=cutoff
+ const details=selectedGroups.flatMap(g=>(g.rows||[]).filter(r=>cents(r.pendiente)>0&&(!newer||String(r.fecha_desde||'').slice(0,10)>=cutoff)).map(r=>({worker:g.worker,id:r.liquidacion_id,amount:cents(r.valor_original)})))
+ const original=details.reduce((sum,r)=>sum+r.amount,0)
+ // Los pagos del 5 de diciembre ya están incluidos en el saldo de cierre de ese día.
+ const postCutoffPayments=newer?paymentDetails.filter(p=>p.day>cutoff):paymentDetails
+ const effectivePaid=postCutoffPayments.reduce((sum,p)=>sum+p.amount,0)
+ const opening=newer?currentTotal-original+effectivePaid:0
+ if(newer)row('SALDO ANTERIOR AL 05/12/2026',money(opening),'subtotal')
  for(const item of details)row('LIQUIDACION #'+item.id+' - '+clean(item.worker),money(item.amount))
- row('SUBTOTAL LIQUIDACIONES',money(original),'subtotal')
- if(other!==0)row('SALDO ANTERIOR ANTERIOR',(other>0?'-':'+')+money(Math.abs(other)))
+ row('SUBTOTAL LIQUIDACIONES NUEVAS',money(original),'subtotal')
 
- row('ABONOS GENERALES DESDE '+fmt(from),'','subtotal')
- if(!paymentDetails.length)row('SIN ABONOS GENERALES EN EL PERIODO',money(0))
- for(const p of paymentDetails){
+ row(newer?'ABONOS POSTERIORES AL 05/12/2026':'ABONOS GENERALES DESDE '+fmt(from),'','subtotal')
+ if(!(newer?postCutoffPayments:paymentDetails).length)row('SIN ABONOS GENERALES EN EL PERIODO',money(0))
+ for(const p of (newer?postCutoffPayments:paymentDetails)){
   row('ABONO GENERAL '+fmt(p.day),'-'+money(p.amount),'normal',diaSemana(p.day))
   if(p.note){
    const words=clean(p.note).split(' '),lines=[];let line=''
