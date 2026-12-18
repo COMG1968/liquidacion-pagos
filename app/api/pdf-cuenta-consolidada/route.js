@@ -10,17 +10,17 @@ export async function POST(req){try{
  if(!Array.isArray(groups)||groups.length<2||groups.length>100)throw Error('Selecciona de 2 a 100 trabajadores')
  if(!/^\d{4}-\d{2}-\d{2}$/.test(from))throw Error('Selecciona una fecha inicial válida')
  const pdf=await PDFDocument.create(),normal=await pdf.embedFont(StandardFonts.Helvetica),bold=await pdf.embedFont(StandardFonts.HelveticaBold)
- const W=612,H=792,M=36,black=rgb(.1,.1,.1),gray=rgb(.72,.72,.72),red=rgb(.75,.06,.06),light=rgb(.94,.94,.94),paleRed=rgb(1,.91,.91)
+ const W=612,H=792,M=36,black=rgb(.1,.1,.1),gray=rgb(.72,.72,.72),red=rgb(.75,.06,.06),blue=rgb(.06,.24,.58),light=rgb(.94,.94,.94),paleBlue=rgb(.89,.94,1)
  let page=pdf.addPage([W,H]),y=H-105
  const text=(s,x,z,size=11,font=normal,color=black)=>page.drawText(clean(s),{x,y:z,size,font,color})
  const right=(s,x,z,size=11,font=normal,color=black)=>{const t=clean(s);text(t,x-font.widthOfTextAtSize(t,size),z,size,font,color)}
  function header(){page.drawRectangle({x:0,y:H-80,width:W,height:80,color:rgb(.96,.47,.10)});text('SUNLAND TRUSS',M,H-35,20,bold);text('ESTADO DE CUENTA CONSOLIDADO',M,H-59,13,bold);right(fechaConDia(d.generated),W-M,H-35,10,bold)}
  function row(label,value,style='normal',weekday=''){
   if(y<80){page=pdf.addPage([W,H]);header();y=H-105}
-  const h=style==='total'?42:34,fill=style==='total'?paleRed:style==='subtotal'?light:rgb(1,1,1)
+  const h=style==='total'?42:34,fill=style==='total'?paleBlue:style==='subtotal'?light:rgb(1,1,1)
   page.drawRectangle({x:M,y:y-h+14,width:W-2*M,height:h,borderColor:gray,borderWidth:1,color:fill})
   page.drawLine({start:{x:W-184,y:y-h+14},end:{x:W-184,y:y+14},thickness:1,color:gray})
-  const font=style==='normal'?normal:bold,size=style==='total'?15:12,color=style==='total'?red:black
+  const font=style==='normal'?normal:style==='payment'?bold:bold,size=style==='total'?15:12,color=style==='total'?blue:style==='payment'?red:black
   text(label,M+10,y-(style==='total'?8:5),size,font,color)
   if(weekday){const x=M+10+font.widthOfTextAtSize(clean(label),size)+8;text(weekday,x,y-5,12,bold,red)}
   right(value,W-M-10,y-(style==='total'?8:5),size,font,color)
@@ -56,12 +56,12 @@ export async function POST(req){try{
  const opening=currentTotal-original+effectivePaid
  row('SALDO AL '+fmt(cutoff),money(opening),'subtotal')
  for(const item of details)row('LIQUIDACION #'+item.id+' - '+clean(item.worker),money(item.amount))
- row('SUBTOTAL LIQUIDACIONES NUEVAS',money(original),'subtotal')
+ row('SUBTOTAL NUEVO SALDO',money(opening+original),'subtotal')
 
  row('ABONOS POSTERIORES AL '+fmt(cutoff),'','subtotal')
  if(!postCutoffPayments.length)row('SIN ABONOS GENERALES EN EL PERIODO',money(0))
  for(const p of postCutoffPayments){
-  row('ABONO GENERAL '+fmt(p.day),'-'+money(p.amount),'normal',diaSemana(p.day))
+  row('ABONO GENERAL '+fmt(p.day),'-'+money(p.amount),'payment',diaSemana(p.day))
   if(p.note){
    const words=clean(p.note).split(' '),lines=[];let line=''
    for(const word of words){const next=line?line+' '+word:word;if(bold.widthOfTextAtSize(next,12)>W-2*M-24&&line){lines.push(line);line=word}else line=next}
