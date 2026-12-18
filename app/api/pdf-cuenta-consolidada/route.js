@@ -49,7 +49,7 @@ export async function POST(req){try{
  const paidTotal=paymentDetails.reduce((sum,p)=>sum+p.amount,0)
  const currentTotal=selectedGroups.reduce((sum,g)=>sum+cents(g.pending),0)
  const cutoff=from
- const details=selectedGroups.flatMap(g=>(g.rows||[]).filter(r=>cents(r.pendiente)>0&&String(r.fecha_desde||'').slice(0,10)>cutoff).map(r=>({worker:g.worker,id:r.liquidacion_id,amount:cents(r.valor_original)})))
+ const details=selectedGroups.flatMap(g=>(g.rows||[]).filter(r=>cents(r.pendiente)>0&&String(r.fecha_desde||'').slice(0,10)>=cutoff).map(r=>({worker:g.worker,id:r.liquidacion_id,amount:cents(r.valor_original)})))
  const original=details.reduce((sum,r)=>sum+r.amount,0)
  const postCutoffPayments=paymentDetails.filter(p=>p.day>cutoff)
  const effectivePaid=postCutoffPayments.reduce((sum,p)=>sum+p.amount,0)
