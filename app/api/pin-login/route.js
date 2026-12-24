@@ -18,13 +18,13 @@ export async function POST(req){
   if(!user)return NextResponse.json({error:'Acceso inválido o PIN no habilitado'},{status:401})
   const {data:p,error:pe}=await a.from('usuarios_app').select('rol,activo').eq('user_id',user.id).maybeSingle();if(pe)throw pe
   if(!p?.activo||!['trabajador','pagador'].includes(p.rol))return NextResponse.json({error:'Acceso inválido o PIN no habilitado'},{status:401})
-  const {data:remaining,error:re}=await a.rpc('registrar_intento_pin',{p_user_id:user.id});if(re)throw re
+  const {data:lock}=await a.from('accesos_pin').select('pin_habilitado,bloqueado_hasta').eq('user_id',user.id).maybeSingle();const remaining=lock?.pin_habilitado?1:-1
   if(remaining===-1)return NextResponse.json({error:'Tu PIN aún no está habilitado. Ingresa con tu contraseña actual.'},{status:403})
-  if(remaining===0)return NextResponse.json({error:'Acceso bloqueado temporalmente. Intenta de nuevo en 15 minutos.'},{status:429})
+  if(lock?.bloqueado_hasta&&new Date(lock.bloqueado_hasta)>new Date())return NextResponse.json({error:'Acceso bloqueado temporalmente. Intenta de nuevo en 15 minutos.'},{status:429})
   const client=createClient(url,pub,{auth:{persistSession:false,autoRefreshToken:false}})
   const credentials=user.email?{email:user.email,password:pinPassword(user.id,pin)}:{phone:user.phone,password:pinPassword(user.id,pin)}
   const {data,error}=await client.auth.signInWithPassword(credentials)
-  if(error||!data?.session)return NextResponse.json({error:'PIN incorrecto. Intentos disponibles: '+remaining},{status:401})
+  if(error||!data?.session){const {data:n,error:re}=await a.rpc('registrar_intento_pin',{p_user_id:user.id});if(re)throw re;return NextResponse.json({error:n===0?'Bloqueado durante 15 minutos.':'PIN incorrecto. Intentos disponibles: '+n},{status:n===0?429:401})}
   await a.from('accesos_pin').update({intentos:0,bloqueado_hasta:null}).eq('user_id',user.id)
   return NextResponse.json({access_token:data.session.access_token,refresh_token:data.session.refresh_token})
  }catch(e){return NextResponse.json({error:'No fue posible validar el PIN'},{status:500})}
