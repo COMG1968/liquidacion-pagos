@@ -45,3 +45,6 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px so
 
 /* Resaltar el valor diario en la tabla de edición, sin afectar el PDF */
 @media screen{.receipt-print td.daily-value-emphasis{color:#c82020!important;font-size:clamp(19px,4.6vw,27px)!important;font-weight:900!important;white-space:nowrap;text-align:right}}
+
+/* Valor día (8 horas): importe principal destacado en el formulario */
+@media screen{.receipt-print input.daily-rate-highlight{color:#c21d24!important;font-size:clamp(26px,6vw,36px)!important;font-weight:900!important;line-height:1.2!important}}
