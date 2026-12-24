@@ -79,7 +79,7 @@ export async function POST(req){
    return NextResponse.json({ok:true})
   }
   if(b.action==='set_pin'){
-   if(!b.user_id||!/^\\d{4}$/.test(String(b.pin||'')))return NextResponse.json({error:'El PIN debe tener exactamente 4 dígitos'},{status:400})
+   if(!b.user_id||!/^[0-9]{4}$/.test(String(b.pin||'')))return NextResponse.json({error:'El PIN debe tener exactamente 4 dígitos'},{status:400})
    const {data:p,error:pe}=await auth.a.from('usuarios_app').select('rol,activo').eq('user_id',b.user_id).maybeSingle();if(pe)throw pe
    if(!p?.activo||!['trabajador','pagador'].includes(p.rol))return NextResponse.json({error:'Solo se permite PIN a trabajadores y pagadores activos'},{status:403})
    const derived=createHmac('sha256',secret).update('sunland-pin-v1:'+b.user_id+':'+b.pin).digest('hex')
