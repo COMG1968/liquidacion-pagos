@@ -60,6 +60,23 @@ export async function POST(req){
    const {error:pe}=await auth.a.from('usuarios_app').upsert({user_id:data.user.id,email:data.user.email||email,telefono:data.user.phone||phone,trabajador_id:Number(b.trabajador_id),rol:'trabajador',activo:true,requiere_cambio_clave:true});if(pe){await auth.a.auth.admin.deleteUser(data.user.id);throw pe}
    return NextResponse.json({ok:true,user_id:data.user.id,email:data.user.email||email,phone:data.user.phone||phone,requiere_cambio_clave:true})
   }
+  if(b.action==='create_payer'){
+   const email=String(b.email||'').trim().toLowerCase(),password=String(b.password||'')
+   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||password.length<8)return NextResponse.json({error:'Correo válido y contraseña de mínimo 8 caracteres requeridos'},{status:400})
+   const {data:existing}=await auth.a.from('usuarios_app').select('user_id').eq('email',email).maybeSingle()
+   if(existing)return NextResponse.json({error:'Ese correo ya tiene una cuenta. Usa otro correo para el pagador.'},{status:409})
+   const {data:created,error}=await auth.a.auth.admin.createUser({email,password,email_confirm:true})
+   if(error)throw error
+   const {error:pe}=await auth.a.from('usuarios_app').insert({user_id:created.user.id,email,rol:'pagador',activo:true,requiere_cambio_clave:true})
+   if(pe){await auth.a.auth.admin.deleteUser(created.user.id);throw pe}
+   return NextResponse.json({ok:true})
+  }
+  if(b.action==='toggle_payer'){
+   const {data:p}=await auth.a.from('usuarios_app').select('rol').eq('user_id',b.user_id).maybeSingle()
+   if(p?.rol!=='pagador')return NextResponse.json({error:'Solo se pueden activar o desactivar pagadores'},{status:403})
+   const {error}=await auth.a.from('usuarios_app').update({activo:!!b.activo}).eq('user_id',b.user_id);if(error)throw error
+   return NextResponse.json({ok:true})
+  }
   if(b.action==='password'){if(!b.user_id||!b.password||b.password.length<8)return NextResponse.json({error:'Contraseña de mínimo 8 caracteres requerida'},{status:400});const {data:p}=await auth.a.from('usuarios_app').select('rol').eq('user_id',b.user_id).single();if(p?.rol==='administrador'&&b.user_id!==auth.user.id)return NextResponse.json({error:'No puedes cambiar la contraseña de otro administrador'},{status:403});const {error}=await auth.a.auth.admin.updateUserById(b.user_id,{password:b.password});if(error)throw error;if(p?.rol==='trabajador'){const {error:pe}=await auth.a.from('usuarios_app').update({requiere_cambio_clave:true}).eq('user_id',b.user_id);if(pe)throw pe}return NextResponse.json({ok:true})}
   return NextResponse.json({error:'Acción no válida'},{status:400})
  }catch(e){return NextResponse.json({error:e.message||'Error del servidor'},{status:500})}
