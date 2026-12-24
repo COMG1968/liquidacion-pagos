@@ -67,7 +67,7 @@ export async function POST(req){
    if(existing)return NextResponse.json({error:'Ese correo ya tiene una cuenta. Usa otro correo para el pagador.'},{status:409})
    const {data:created,error}=await auth.a.auth.admin.createUser({email,password,email_confirm:true})
    if(error)throw error
-   const {error:pe}=await auth.a.from('usuarios_app').insert({user_id:created.user.id,email,rol:'pagador',activo:true,requiere_cambio_clave:true})
+   const {error:pe}=await auth.a.from('usuarios_app').upsert({user_id:created.user.id,email,trabajador_id:null,rol:'pagador',activo:true,requiere_cambio_clave:true},{onConflict:'user_id'})
    if(pe){await auth.a.auth.admin.deleteUser(created.user.id);throw pe}
    return NextResponse.json({ok:true})
   }
