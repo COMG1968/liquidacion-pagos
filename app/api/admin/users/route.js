@@ -1,3 +1,4 @@
+import {createHmac} from 'node:crypto'
 import {createClient} from '@supabase/supabase-js'
 import {NextResponse} from 'next/server'
 const url=process.env.NEXT_PUBLIC_SUPABASE_URL,secret=process.env.SUPABASE_SECRET_KEY,publishable=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY
@@ -75,6 +76,16 @@ export async function POST(req){
    const {data:p}=await auth.a.from('usuarios_app').select('rol').eq('user_id',b.user_id).maybeSingle()
    if(p?.rol!=='pagador')return NextResponse.json({error:'Solo se pueden activar o desactivar pagadores'},{status:403})
    const {error}=await auth.a.from('usuarios_app').update({activo:!!b.activo}).eq('user_id',b.user_id);if(error)throw error
+   return NextResponse.json({ok:true})
+  }
+  if(b.action==='set_pin'){
+   if(!b.user_id||!/^\\d{4}$/.test(String(b.pin||'')))return NextResponse.json({error:'El PIN debe tener exactamente 4 dígitos'},{status:400})
+   const {data:p,error:pe}=await auth.a.from('usuarios_app').select('rol,activo').eq('user_id',b.user_id).maybeSingle();if(pe)throw pe
+   if(!p?.activo||!['trabajador','pagador'].includes(p.rol))return NextResponse.json({error:'Solo se permite PIN a trabajadores y pagadores activos'},{status:403})
+   const derived=createHmac('sha256',secret).update('sunland-pin-v1:'+b.user_id+':'+b.pin).digest('hex')
+   const {error:ue}=await auth.a.auth.admin.updateUserById(b.user_id,{password:derived});if(ue)throw ue
+   const {error:se}=await auth.a.from('accesos_pin').upsert({user_id:b.user_id,pin_habilitado:true,intentos:0,bloqueado_hasta:null,actualizado_en:new Date().toISOString()},{onConflict:'user_id'});if(se)throw se
+   const {error:ce}=await auth.a.from('usuarios_app').update({requiere_cambio_clave:false}).eq('user_id',b.user_id);if(ce)throw ce
    return NextResponse.json({ok:true})
   }
   if(b.action==='password'){if(!b.user_id||!b.password||b.password.length<8)return NextResponse.json({error:'Contraseña de mínimo 8 caracteres requerida'},{status:400});const {data:p}=await auth.a.from('usuarios_app').select('rol').eq('user_id',b.user_id).single();if(p?.rol==='administrador'&&b.user_id!==auth.user.id)return NextResponse.json({error:'No puedes cambiar la contraseña de otro administrador'},{status:403});const {error}=await auth.a.auth.admin.updateUserById(b.user_id,{password:b.password});if(error)throw error;if(['trabajador','pagador'].includes(p?.rol)){const {error:pe}=await auth.a.from('usuarios_app').update({requiere_cambio_clave:true}).eq('user_id',b.user_id);if(pe)throw pe}return NextResponse.json({ok:true})}
