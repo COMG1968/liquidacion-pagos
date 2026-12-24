@@ -19,7 +19,7 @@ export async function POST(req){try{
  if(infoLine)infoLines.push(infoLine);
  const infoTop=top+1;
  for(let i=0;i<infoLines.length;i++)p.drawText(infoLines[i],{x:302,y:infoTop-i*12,size:infoSize,font:bold,color:red});
- const numberY=Math.min(top-32,infoTop-infoLines.length*12-9);
+ const rateLine=`VALOR HORA: ${clean(d.hourlyRate||'N/D')}  |  VALOR DIA: ${clean(d.dailyRate||'N/D')}`;p.drawText(fit(rateLine,bold,9.5,290),{x:302,y:infoTop-infoLines.length*12-2,size:9.5,font:bold,color:ink});const numberY=Math.min(top-44,infoTop-infoLines.length*12-28);
  if(d.liquidacionId){right(p,'LIQUIDACION #'+String(d.liquidacionId),W-M-14,numberY,22,bold,red)}
  const tableTop=Math.min(top-42,numberY-13);
  let y=tableTop;const x0=M+6,x2=300,x4=W-M-6;p.drawRectangle({x:x0,y:y-18,width:x4-x0,height:18,color:gray,borderWidth:.5,borderColor:line});p.drawText('Fecha',{x:x0+48,y:y-13,size:9,font:bold,color:ink});p.drawText('Horas',{x:x2+18,y:y-13,size:9,font:bold,color:ink});right(p,'Valor dia',x4-10,y-13,9,bold);y-=18
