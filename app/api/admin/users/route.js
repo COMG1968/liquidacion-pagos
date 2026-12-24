@@ -62,7 +62,7 @@ export async function POST(req){
   }
   if(b.action==='create_payer'){
    const email=String(b.email||'').trim().toLowerCase(),password=String(b.password||'')
-   if(!/^[^\\s@]+@[^\\s@]+\\.[^\\s@]+$/.test(email)||password.length<8)return NextResponse.json({error:'Correo válido y contraseña de mínimo 8 caracteres requeridos'},{status:400})
+   if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)||password.length<8)return NextResponse.json({error:'Correo válido y contraseña de mínimo 8 caracteres requeridos'},{status:400})
    const {data:existing}=await auth.a.from('usuarios_app').select('user_id').eq('email',email).maybeSingle()
    if(existing)return NextResponse.json({error:'Ese correo ya tiene una cuenta. Usa otro correo para el pagador.'},{status:409})
    const {data:created,error}=await auth.a.auth.admin.createUser({email,password,email_confirm:true})
