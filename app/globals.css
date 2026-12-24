@@ -42,3 +42,6 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px so
 .account-pending{background:#fff3f3;border:1px solid #efb4b4;border-radius:10px;padding:9px 14px;font-size:14px;font-weight:900;color:#b42318;min-width:230px}
 .account-pending b{display:block;font-size:21px;margin-top:2px;color:#b42318}
 @media(max-width:700px){.account-summary{display:grid;grid-template-columns:1fr 1fr}.account-pending{grid-column:1/-1;min-width:0}.account-mini{min-width:0}}
+
+/* Resaltar el valor diario en la tabla de edición, sin afectar el PDF */
+@media screen{.receipt-print td.daily-value-emphasis{color:#c82020!important;font-size:clamp(19px,4.6vw,27px)!important;font-weight:900!important;white-space:nowrap;text-align:right}}
