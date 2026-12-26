@@ -55,7 +55,7 @@ export async function POST(req){try{
  const effectivePaid=postCutoffPayments.reduce((sum,p)=>sum+p.amount,0)
  const opening=currentTotal-original+effectivePaid
  row('SALDO AL '+fmt(cutoff),money(opening),'subtotal')
- for(const item of details)row('LIQUIDACION #'+item.id+' - '+clean(item.worker),money(item.amount))
+ for(const item of details){row('LIQUIDACION #'+item.id+' - '+clean(item.worker),money(item.amount));const concept=String(d.concepts?.[String(item.id)]||'').trim();if(concept){const words=clean('CONCEPTO: '+concept).split(' ');let line='';for(const word of words){const next=line?line+' '+word:word;if(normal.widthOfTextAtSize(next,10)>W-2*M-30&&line){if(y<75){page=pdf.addPage([W,H]);header();y=H-105}text(line,M+12,y,10,normal);y-=15;line=word}else line=next}if(line){if(y<75){page=pdf.addPage([W,H]);header();y=H-105}text(line,M+12,y,10,normal);y-=20}}}
  row('SUBTOTAL NUEVO SALDO',money(opening+original),'subtotal')
 
  row('ABONOS POSTERIORES AL '+fmt(cutoff),'','subtotal')
