@@ -31,7 +31,7 @@ export async function POST(req){try{
  row('TRABAJADOR / CONCEPTO','VALOR','subtotal')
  if(d.periodReport){
   const base=String(d.base||'').slice(0,10)
-  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(base)||base>from)throw Error('Fechas del período inválidas')
+  if(!/^\d{4}-\d{2}-\d{2}$/.test(base)||base>from)throw Error('Fechas del período inválidas')
   const opening=Number(d.opening||0),items=d.details||[],payments=d.paymentDetails||[]
   row('SALDO AL '+fmt(base),money(opening),'subtotal')
   for(const item of items){row('LIQUIDACION #'+item.id+' - '+clean(item.name),money(Number(item.amount||0)));const concept=String(item.concept||'').trim();if(concept){const words=clean('CONCEPTO: '+concept).split(' ');let line='';for(const word of words){const next=line?line+' '+word:word;if(normal.widthOfTextAtSize(next,10)>W-2*M-30&&line){if(y<75){page=pdf.addPage([W,H]);header();y=H-105}text(line,M+12,y,10,normal);y-=15;line=word}else line=next}if(line){if(y<75){page=pdf.addPage([W,H]);header();y=H-105}text(line,M+12,y,10,normal);y-=20}}}
