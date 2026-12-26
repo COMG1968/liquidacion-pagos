@@ -30,17 +30,11 @@ export async function POST(req){try{
  text((d.asOf?'FECHA DE CORTE: ':'ABONOS DESDE: ')+fmt(from),M,y,12,bold);y-=37
  row('TRABAJADOR / CONCEPTO','VALOR','subtotal')
  if(d.asOf){
-  const items=groups.flatMap(g=>(g.rows||[]).filter(r=>cents(r.pendiente)>0&&String(r.fecha_hasta||'').slice(0,10)<=from).map(r=>({worker:g.worker,id:r.liquidacion_id,amount:cents(r.pendiente)})))
-  const total=items.reduce((s,r)=>s+r.amount,0)
-  row('SALDOS PENDIENTES AL '+fmt(from),'','subtotal')
-  for(const item of items){
-   row('LIQUIDACION #'+item.id+' - '+clean(item.worker),money(item.amount))
-   const concept=String(d.concepts?.[String(item.id)]||'').trim()
-   if(concept){const words=clean('CONCEPTO: '+concept).split(' ');let line='';for(const word of words){const next=line?line+' '+word:word;if(normal.widthOfTextAtSize(next,10)>W-2*M-30&&line){if(y<75){page=pdf.addPage([W,H]);header();y=H-105}text(line,M+12,y,10,normal);y-=15;line=word}else line=next}if(line){if(y<75){page=pdf.addPage([W,H]);header();y=H-105}text(line,M+12,y,10,normal);y-=20}}
-  }
-  row('SALDO TOTAL AL '+fmt(from),money(total),'total')
+  const total=groups.reduce((sum,g)=>sum+cents(g.pending),0)
+  row('SALDO AL '+fmt(from),money(total),'subtotal')
   return new Response(await pdf.save(),{headers:{'content-type':'application/pdf','content-disposition':'inline; filename="estado-cuenta-consolidado.pdf"'}})
  }
+
  const selectedGroups=groups
  const paymentMap=new Map()
  for(const p of d.generalPayments||[]){
