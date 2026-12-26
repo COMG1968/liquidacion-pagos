@@ -29,6 +29,18 @@ export async function POST(req){try{
  header()
  text((d.asOf?'FECHA DE CORTE: ':'ABONOS DESDE: ')+fmt(from),M,y,12,bold);y-=37
  row('TRABAJADOR / CONCEPTO','VALOR','subtotal')
+ if(d.periodReport){
+  const base=String(d.base||'').slice(0,10)
+  if(!/^\\d{4}-\\d{2}-\\d{2}$/.test(base)||base>from)throw Error('Fechas del período inválidas')
+  const opening=Number(d.opening||0),items=d.details||[],payments=d.paymentDetails||[]
+  row('SALDO AL '+fmt(base),money(opening),'subtotal')
+  for(const item of items){row('LIQUIDACION #'+item.id+' - '+clean(item.name),money(Number(item.amount||0)));const concept=String(item.concept||'').trim();if(concept){const words=clean('CONCEPTO: '+concept).split(' ');let line='';for(const word of words){const next=line?line+' '+word:word;if(normal.widthOfTextAtSize(next,10)>W-2*M-30&&line){if(y<75){page=pdf.addPage([W,H]);header();y=H-105}text(line,M+12,y,10,normal);y-=15;line=word}else line=next}if(line){if(y<75){page=pdf.addPage([W,H]);header();y=H-105}text(line,M+12,y,10,normal);y-=20}}}
+  row('SUBTOTAL ANTES DE ABONOS',money(opening+items.reduce((s,x)=>s+Number(x.amount||0),0)),'subtotal')
+  if(payments.length)row('ABONOS DEL PERIODO','','subtotal')
+  for(const p of payments){row('ABONO '+fmt(p.day),'-'+money(Number(p.amount||0)),'payment',diaSemana(p.day));if(p.note){const words=clean(p.note).split(' ');let line='';for(const word of words){const next=line?line+' '+word:word;if(bold.widthOfTextAtSize(next,11)>W-2*M-24&&line){if(y<70){page=pdf.addPage([W,H]);header();y=H-105}text(line,M+12,y,11,bold);y-=17;line=word}else line=next}if(line){if(y<70){page=pdf.addPage([W,H]);header();y=H-105}text(line,M+12,y,11,bold);y-=21}}}
+  row('SALDO TOTAL AL '+fmt(from),money(Number(d.total||0)),'total')
+  return new Response(await pdf.save(),{headers:{'content-type':'application/pdf','content-disposition':'inline; filename="estado-cuenta-consolidado.pdf"'}})
+ }
  if(d.asOf){
   const total=groups.reduce((sum,g)=>sum+cents(g.pending),0)
   row('SALDO AL '+fmt(from),money(total),'subtotal')
