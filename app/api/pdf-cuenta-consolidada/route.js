@@ -27,7 +27,7 @@ export async function POST(req){try{
   y-=h
  }
  header()
- text((d.asOf?'FECHA DE CORTE: ':'ABONOS DESDE: ')+fmt(from),M,y,12,bold);y-=37
+ text((d.asOf||d.periodReport?'FECHA DE CORTE: ':'ABONOS DESDE: ')+fmt(from),M,y,12,bold);y-=37
  row('TRABAJADOR / CONCEPTO','VALOR','subtotal')
  if(d.periodReport){
   const base=String(d.base||'').slice(0,10)
