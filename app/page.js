@@ -7,7 +7,7 @@ const APP_VERSION='v3.37'
 const money=n=>new Intl.NumberFormat('en-US',{style:'currency',currency:'USD',minimumFractionDigits:0,maximumFractionDigits:0}).format(Number(n||0))
 const labelDate=d=>d?new Date(d+'T12:00:00').toLocaleDateString('es-US',{weekday:'long',month:'2-digit',day:'2-digit',year:'numeric'}).replace(/^./,c=>c.toUpperCase()):''
 const dateDays=(a,b)=>{if(!a||!b)return[];let o=[],d=new Date(a+'T12:00:00'),e=new Date(b+'T12:00:00');while(d<=e){o.push(d.toISOString().slice(0,10));d.setDate(d.getDate()+1)}return o}
-const minutesOf=t=>{if(!/^\\d{2}:\\d{2}$/.test(t||''))return null;const [h,m]=t.split(':').map(Number);return h<24&&m<60?h*60+m:null}
+const minutesOf=t=>{if(!/^\d{2}:\d{2}$/.test(t||''))return null;const [h,m]=t.split(':').map(Number);return h<24&&m<60?h*60+m:null}
 const attendanceHours=(fecha,entrada,salida)=>{const a=minutesOf(entrada),b=minutesOf(salida);if(a===null||b===null||b<=a)return null;const saturday=new Date(fecha+'T12:00:00').getDay()===6;const overlap=(x,y)=>Math.max(0,Math.min(b,y)-Math.max(a,x));const effective=b-a-overlap(540,550)-(saturday?0:overlap(720,765));if(effective<0)return null;const fullWeekday=!saturday&&a===390&&b===930;const fullSaturday=saturday&&a===390&&b===720;return fullWeekday?8:fullSaturday?6:Math.round(effective/60*10000)/10000}
 const today=()=>new Date().toISOString().slice(0,10)
 
