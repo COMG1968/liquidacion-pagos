@@ -106,6 +106,7 @@ Usa la contraseña temporal entregada por el administrador. En tu primer ingreso
   if(editId) await sb.from('ajustes_liquidacion').delete().eq('liquidacion_id',id)
   const adj=adjustments.filter(a=>a.concepto.trim()&&Number(a.valor)>=0).map(a=>({liquidacion_id:id,tipo:a.tipo,concepto:a.concepto.trim(),valor:Number(a.valor)}))
   if(adj.length){let {error}=await sb.from('ajustes_liquidacion').insert(adj);if(error)return alert(error.message)}
+  if(isAdmin&&id){const {error:attendanceLinkError}=await sb.from('asistencia_diaria').update({liquidacion_id:id}).eq('trabajador_id',Number(worker)).gte('fecha',from).lte('fecha',to).or('liquidacion_id.is.null,liquidacion_id.eq.'+id);if(attendanceLinkError)return alert('Liquidación guardada, pero no se pudo vincular la asistencia: '+attendanceLinkError.message)}
   if(isWorker&&mode==='send'){let {error}=await sb.from('liquidaciones').update({estado:'enviada',enviado_at:new Date().toISOString(),total_enviado_trabajador:grandTotal}).eq('id',id);if(error)return alert(error.message);await sb.from('liquidacion_auditoria').insert({liquidacion_id:id,actor_id:session.user.id,accion:'enviada',estado_anterior:'borrador',estado_nuevo:'enviada',total_nuevo:grandTotal})}
   reset();await loadHistory();setTab(isWorker?'history':'history');alert(isWorker?(mode==='send'?'Liquidación enviada al administrador':'Borrador guardado'):'Liquidación guardada')
  }
